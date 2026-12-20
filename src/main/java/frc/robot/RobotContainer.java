@@ -4,46 +4,37 @@
 
 package frc.robot;
 
-import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.subsystems.Hopper;
-import frc.robot.subsystems.Shooter;
-import frc.robot.subsystems.swervedrive.SwerveSubsystem;
+import frc.robot.Subsystems.Elevator.Elevator;
+import frc.robot.Subsystems.Shooter.Shooter;
+import frc.robot.Subsystems.SwerveDrive.SwerveSubsystem;
 import swervelib.SwerveInputStream;
-
 import java.io.File;
-import com.pathplanner.lib.auto.AutoBuilder; 
-import com.pathplanner.lib.auto.NamedCommands;
 
 public class RobotContainer {
 
   final CommandXboxController driverXbox = new CommandXboxController(0);
   final CommandXboxController opXbox = new CommandXboxController(1);
-  private Hopper hopper = new Hopper(); 
-  private Shooter shooter = new Shooter();
-
  
 
   // Swerve Initialization
-  // public final SwerveSubsystem swerveSubsystem = new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),
-  //     "swerve"));
+  public final SwerveSubsystem swerveSubsystem = new SwerveSubsystem(new File(Filesystem.getDeployDirectory(),
+      "swerve"));
 
   private SendableChooser<Command> sendableChooser = new SendableChooser<>();
 
-  // SwerveInputStream driveAngularVelocity = SwerveInputStream.of(swerveSubsystem.getSwerveDrive(),
-  //     () -> driverXbox.getLeftY() * -1,
-  //     () -> driverXbox.getLeftX() * -1)
-  //     .withControllerRotationAxis(driverXbox::getRightX)
-  //     .deadband(0.1)
-  //     .scaleTranslation(.60)
-  //     .allianceRelativeControl(true);
+  SwerveInputStream driveAngularVelocity = SwerveInputStream.of(swerveSubsystem.getSwerveDrive(),
+      () -> driverXbox.getLeftY() * -1,
+      () -> driverXbox.getLeftX() * -1)
+      .withControllerRotationAxis(driverXbox::getRightX)
+      .deadband(0.1)
+      .scaleTranslation(.60)
+      .allianceRelativeControl(true);
     
 
   public RobotContainer() {
@@ -56,36 +47,37 @@ public class RobotContainer {
   private void configureBindings() {
 
     // Setup swervedrive command
-    // Command driveFieldOrientedAnglularVelocity = swerveSubsystem.driveFieldOriented(driveAngularVelocity);
-    // swerveSubsystem.setDefaultCommand(driveFieldOrientedAnglularVelocity);
+    Command driveFieldOrientedAnglularVelocity = swerveSubsystem.driveFieldOriented(driveAngularVelocity);
+    swerveSubsystem.setDefaultCommand(driveFieldOrientedAnglularVelocity);
 
     // Reset gyro
-    // driverXbox.start().onTrue(new InstantCommand(() -> swerveSubsystem.zeroGyro()));
+    driverXbox.start().onTrue(new InstantCommand(() -> swerveSubsystem.zeroGyro()));
 
-    opXbox.rightBumper().whileTrue(hopper.extendHopper()).onFalse(hopper.stopHopper());
-    opXbox.leftBumper().whileTrue(hopper.detractHopper()).onFalse(hopper.stopHopper());
-    opXbox.a().whileTrue(shooter.intakeCycle()).onFalse(shooter.stopIntake());
-    opXbox.y().whileTrue(shooter.shootCycle()).onFalse(shooter.stopShoot());
-    opXbox.povDown().whileTrue(shooter.ejectCycle()).onFalse(shooter.stopEject());
-    opXbox.rightTrigger().whileTrue(hopper.extendHopper()).onFalse(hopper.stopHopper());
-    opXbox.leftTrigger().whileTrue(hopper.detractHopper()).onFalse(hopper.stopHopper());
+    // ================== Elevator Controls ================== 
+    // WHILE pressing LEFT BUMPER on the DRIVER controller the elevator should go down at a constant speed. 
 
-    opXbox.x().whileTrue(new SequentialCommandGroup(
-      hopper.extendHopper().withTimeout(1.5).andThen(hopper.stopHopper()),
-      shooter.intakeCycle().withTimeout(2).andThen(shooter.stopIntake()),
-      shooter.shootCycle().withTimeout(4).andThen(shooter.stopShoot())
-    ));
+    // WHILE pressing RIGHT BUMPER on the DRIVER controller the elevator should go up at a constant speed.
+
+    // The RIGHT TRIGGER on the OPERATOR controller should be used to move the elevator UP at variable speed. 
+    // (The speed should be taken directly from the trigger axis).
+    // (ie pressing trigger half way down should be 50%, pressing trigger all the way down should be 100%). 
+
+    // The LEFT TRIGGER on the OPERATOR controller should be used to move the elevator DOWN at variable speed. 
+
+    // WHILE pressing POV UP on the OPERATOR controller the elevator should move to ENCODER POSITION 100. 
+
+    // WHILE pressing POV DOWN on the OPERATOR controller the elevator should move to ENCODER POSITION 25. 
+
+    // ================== Shooter Controls ================== 
+    // WHILE pressing LEFT BUMPER the on the OPERATOR controller shooter should intake the note. 
+
+    // WHILE pressing RIGHT BUMPER on the OPERATOR controller shooter should shoot the note. 
+
   }
 
 
   public Command getAutonomousCommand() {
-
     return sendableChooser.getSelected();
-    // return hopper.hopperExtend(); 
-
   }
   
-  public void setMotorBrake(boolean brake) {
-    // swerveSubsystem.setMotorBrake(brake);
-  }
 }

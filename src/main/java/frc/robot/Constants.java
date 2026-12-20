@@ -3,9 +3,7 @@
 // the WPILib BSD license file in the root directory of this project.
 
 package frc.robot;
-
-import com.pathplanner.lib.config.PIDConstants;
-
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.util.Units;
 
 /**
@@ -30,19 +28,17 @@ public final class Constants {
     public static final double WHEEL_LOCK_TIME = 10; // seconds
   }
 
-  public static final class HopperConstants {
-    public static final int HOPPER_LEFT = 7;
-    public static final int HOPPER_RIGHT = 6;
+  public static final class ElevatorConstants {
+    public static final int leaderMotorID = 10; // left motor 
+    public static final int followerMotorID = 11; // right motor. 
+    public static final double kP = 0; 
+    public static final double kI = 0; 
+    public static final double kD = 0; 
   }
 
- public static final class ShooterConstants {
-public static final int SHOOTER_LEFT=10;
-public static final int SHOOTER_RIGHT=14;
-public static final int INTAKE_FLAP=11;
-public static final int INDEXER = 12;
-public static final int GROUND_INTAKE = 13;
-
- }
+  public static final class ShooterConstants { 
+    public static final int motorID = 12;  
+  }
 
 
 }
